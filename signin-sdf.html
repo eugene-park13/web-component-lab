@@ -36,7 +36,7 @@ document.addEventListener('sdf-change', () => next.setEnabled(userInput.value.tr
 const goNext = (how) => {
   if (!signIn.username(userInput.value, how)) { document.getElementById('user-error').hidden = false; return; }
   document.getElementById('shown-user').textContent = userInput.value.trim();
-  document.getElementById('step-user').hidden = true;
+  if (new URLSearchParams(location.search).get('step') === 'remove') document.getElementById('step-user').remove(); else document.getElementById('step-user').hidden = true;
   document.getElementById('step-pass').hidden = false;
 };
 next.addEventListener('click', () => goNext('Next (sdf-button)'));

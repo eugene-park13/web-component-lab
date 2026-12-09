@@ -37,7 +37,7 @@ document.getElementById('login-username-form').addEventListener('submit', (e) =>
   const v = document.getElementById('username').value;
   if (!signIn.username(v, 'Continue (jha-button)')) return;
   document.getElementById('shown-user').textContent = v.trim();
-  document.getElementById('step-user').hidden = true;
+  if (new URLSearchParams(location.search).get('step') === 'remove') document.getElementById('step-user').remove(); else document.getElementById('step-user').hidden = true;
   document.getElementById('step-pass').hidden = false;
 });
 document.getElementById('login-password-form').addEventListener('submit', (e) => {

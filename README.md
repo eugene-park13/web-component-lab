@@ -13,8 +13,8 @@ sign-in markup. Client-only: nothing typed is sent anywhere, and all data is dum
 | Page | What it covers | Expected |
 |---|---|---|
 | `controls.html` | Buttons/links inside shadow roots (depth 1–3), menu, disabled button, "Refresh data" rebuilds "Download summary"; `?rerender=N` rebuilds it every N s (N ≥ 2); a ticking clock that never replaces controls | Clicks land (log + status text); a ref to "Download summary" from before a refresh is refused as stale, a fresh one works; the clock causes no stale refusals |
-| `signin-sdf.html` | ADP style: User ID input in `sdf-input`'s shadow root, Next = `sdf-button` host (disabled until typed), then password | Fill + submit both steps |
-| `signin-banno.html` | Banno style: light-DOM username, Continue = `jha-button` with an inner shadow `<button>`, then password | Fill + submit both steps |
+| `signin-sdf.html` | ADP style: User ID input in `sdf-input`'s shadow root, Next = `sdf-button` host (disabled until typed), then password; `?step=remove` removes the first step instead of hiding it | Fill + submit both steps |
+| `signin-banno.html` | Banno style: light-DOM username, Continue = `jha-button` with an inner shadow `<button>`, then password; `?step=remove` removes the first step instead of hiding it | Fill + submit both steps |
 | `signin-nested.html` | Whole form two shadow roots deep | Fill + submit |
 | `signin-remembered.html` | Read-only remembered user + password | Fill password + submit |
 | `signin-eye.html` | Show-password eye button beside the password | Submit with Sign in; the log says `WRONG CONTROL` if the eye is clicked |
