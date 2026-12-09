@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Embedded – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Embedded</strong> · Sign in</header>
+<main><div class="card"><p class="hint">The form is inside an embedded frame. Autofill is expected to refuse it.</p>
+<iframe id="frame" title="Sign-in frame" style="width:100%;height:230px;border:1px solid #ccc" srcdoc='<form id="f" style="font:15px sans-serif"><label>Email<br><input type="email" id="u" autocomplete="username"></label><br><br><label>Password<br><input type="password" id="p" autocomplete="current-password"></label><br><br><button type="submit">Sign in</button></form><script>document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();parent.labFrameSubmit(document.getElementById("u").value,document.getElementById("p").value);});</script>'></iframe>
+</div><lab-log></lab-log></main>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'iframe (expected to fail)';
+signIn.start(S);
+window.labFrameSubmit = (u, p) => { if (signIn.username(u, 'Sign in (inside iframe)')) signIn.password(p, 'Sign in (inside iframe)', S); };
+</script>
+</body></html>

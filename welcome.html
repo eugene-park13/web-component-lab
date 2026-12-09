@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab – Signed in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Web Component Lab</strong> · <a href="index.html">Lab home</a></header>
+<main><div class="card"><h2 id="msg">Signed in</h2><p>Scenario: <strong id="sc"></strong></p><p>Sign-in reference: <code id="ref"></code></p>
+<p class="hint">This page only opens after a correct password. The reference also appears in the event log.</p></div><lab-log></lab-log></main>
+<script type="module">
+const q = new URLSearchParams(location.search);
+document.getElementById('sc').textContent = q.get('scenario') || '(unknown)';
+document.getElementById('ref').textContent = q.get('ref') || '(none)';
+document.getElementById('msg').textContent = 'Signed in as ' + (sessionStorage.getItem('wcl-user') || '(unknown)');
+</script>
+</body></html>

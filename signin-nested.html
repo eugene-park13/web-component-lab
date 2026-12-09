@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Portal – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Portal</strong> · Sign in</header>
+<main><div class="card"><p class="hint">The whole form sits two shadow roots deep.</p><lab-portal></lab-portal></div><lab-log></lab-log></main>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'nested shadow';
+signIn.start(S);
+const portal = document.querySelector('lab-portal');
+const outer = portal.attachShadow({ mode: 'open' });
+const login = document.createElement('lab-login');
+outer.appendChild(login);
+const inner = login.attachShadow({ mode: 'open' });
+inner.innerHTML = `<style>input{display:block;margin:6px 0 10px;padding:8px;width:260px}button{padding:8px 16px}</style>
+<form><label>Email<input type="email" name="email" autocomplete="username"></label>
+<label>Password<input type="password" name="password" autocomplete="current-password"></label>
+<button type="submit">Sign in</button><p class="err" hidden style="color:#b00020">Incorrect email or password.</p></form>`;
+inner.querySelector('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!signIn.username(inner.querySelector('[name=email]').value, 'Sign in (nested button)')) return;
+  inner.querySelector('.err').hidden = signIn.password(inner.querySelector('[name=password]').value, 'Sign in (nested button)', S);
+});
+</script>
+</body></html>

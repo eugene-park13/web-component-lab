@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Payroll – Welcome back</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Payroll</strong> · Welcome back</header>
+<main><div class="card">
+<form id="f">
+<sdf-input id="remembered" label="User ID" autocomplete="username" readonly value="qa.user@lab.test"></sdf-input>
+<sdf-input id="pw" type="password" label="Password" autocomplete="current-password"></sdf-input>
+</form>
+<div class="row"><sdf-button id="go"><span>Sign in</span></sdf-button> <a href="signin-sdf.html">Use a different account</a></div>
+<p class="error" id="err" hidden>Incorrect password.</p>
+</div><lab-log></lab-log></main>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'remembered read-only user';
+signIn.start(S);
+sessionStorage.setItem('wcl-user', 'qa.user@lab.test');
+const finish = (how) => { document.getElementById('err').hidden = signIn.password(document.getElementById('pw').value, how, S); };
+document.getElementById('go').addEventListener('click', () => finish('Sign in (sdf-button)'));
+document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); finish('Enter key'); });
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Plain – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Plain</strong> · Sign in</header>
+<main><div class="card">
+<form id="f"><label>Email<br><input type="email" id="u" autocomplete="username"></label><br><br>
+<label>Password<br><input type="password" id="p" autocomplete="current-password"></label><br><br>
+<button type="submit">Sign in</button></form><p class="error" id="err" hidden>Incorrect email or password.</p>
+</div><lab-log></lab-log></main>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'plain (no web components)';
+signIn.start(S);
+document.getElementById('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!signIn.username(document.getElementById('u').value, 'Sign in (page button)')) return;
+  document.getElementById('err').hidden = signIn.password(document.getElementById('p').value, 'Sign in (page button)', S);
+});
+</script>
+</body></html>

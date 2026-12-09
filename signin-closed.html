@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Closed – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Closed</strong> · Sign in</header>
+<main><div class="card"><p class="hint">The form is inside a closed shadow root. Autofill can't reach it and is expected to fail.</p><lab-closed></lab-closed></div><lab-log></lab-log></main>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'closed shadow (expected to fail)';
+signIn.start(S);
+const root = document.querySelector('lab-closed').attachShadow({ mode: 'closed' });
+root.innerHTML = `<style>input{display:block;margin:6px 0 10px;padding:8px;width:260px}button{padding:8px 16px}</style>
+<form><label>Email<input type="email" id="u" autocomplete="username"></label><label>Password<input type="password" id="p" autocomplete="current-password"></label><button type="submit">Sign in</button></form>`;
+root.querySelector('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (signIn.username(root.getElementById('u').value, 'Sign in (closed shadow)')) signIn.password(root.getElementById('p').value, 'Sign in (closed shadow)', S);
+});
+</script>
+</body></html>

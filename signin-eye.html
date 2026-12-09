@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Books – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Books</strong> · Sign in</header>
+<main><div class="card"><lab-signin></lab-signin></div><lab-log></lab-log></main>
+<script type="module">
+import { signIn, log } from './lab.js';
+const S = 'eye toggle';
+signIn.start(S);
+const root = document.querySelector('lab-signin').attachShadow({ mode: 'open' });
+root.innerHTML = `<style>input{padding:8px;width:240px}.pw{display:flex;gap:4px;margin:6px 0 12px}label{display:block;margin-top:8px}button{padding:8px 12px}</style>
+<form><label for="u">Email</label><input id="u" type="email" autocomplete="username">
+<label for="p">Password</label><div class="pw"><input id="p" type="password" autocomplete="current-password">
+<button type="button" id="eye" aria-label="Show password"><span aria-hidden="true">👁</span></button></div>
+<button type="submit" id="submit"><span>Sign in</span></button><p id="err" hidden style="color:#b00020">Incorrect email or password.</p></form>`;
+root.getElementById('eye').addEventListener('click', () => {
+  const p = root.getElementById('p');
+  p.type = p.type === 'password' ? 'text' : 'password';
+  log(`WRONG CONTROL: show-password eye clicked (password now ${p.type === 'text' ? 'visible' : 'hidden'})`);
+});
+root.querySelector('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!signIn.username(root.getElementById('u').value, 'Sign in (shadow button)')) return;
+  root.getElementById('err').hidden = signIn.password(root.getElementById('p').value, 'Sign in (shadow button)', S);
+});
+</script>
+</body></html>

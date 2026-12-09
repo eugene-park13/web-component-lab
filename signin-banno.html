@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Bank – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<banno-web><bannoweb-login><main><bannoweb-login-steps><article>
+<header><strong>Lab Bank</strong> · Online banking</header>
+<bannoweb-login-username class="card" id="step-user">
+<form id="login-username-form">
+<jha-form-floating-group id="username-group"><input type="text" id="username" autocomplete="username webauthn" aria-label="Username"><div id="username-label">Username</div></jha-form-floating-group>
+<bannoweb-flex-wrapper><a href="forgot.html">Forgot?</a></bannoweb-flex-wrapper>
+<bannoweb-flex-wrapper><a href="#enroll">First time user? Enroll now.</a> <jha-button type="submit">Continue</jha-button></bannoweb-flex-wrapper>
+</form>
+</bannoweb-login-username>
+<bannoweb-login-password class="card" id="step-pass" hidden>
+<p>Signing in as <strong id="shown-user"></strong></p>
+<form id="login-password-form">
+<jha-form-floating-group id="password-group"><input type="password" id="password" autocomplete="current-password" aria-label="Password"><div>Password</div></jha-form-floating-group>
+<bannoweb-flex-wrapper><jha-button type="submit">Sign in</jha-button></bannoweb-flex-wrapper>
+<p class="error" id="pass-error" hidden>Incorrect password.</p>
+</form>
+</bannoweb-login-password>
+</article></bannoweb-login-steps></main></bannoweb-login></banno-web>
+<main><lab-log></lab-log></main>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'jha (Banno-style)';
+signIn.start(S);
+document.getElementById('login-username-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = document.getElementById('username').value;
+  if (!signIn.username(v, 'Continue (jha-button)')) return;
+  document.getElementById('shown-user').textContent = v.trim();
+  document.getElementById('step-user').hidden = true;
+  document.getElementById('step-pass').hidden = false;
+});
+document.getElementById('login-password-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('pass-error').hidden = signIn.password(document.getElementById('password').value, 'Sign in (jha-button)', S);
+});
+</script>
+</body></html>

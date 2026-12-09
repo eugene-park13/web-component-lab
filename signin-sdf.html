@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Payroll – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<div><main>
+<header><strong>Lab Payroll</strong> · Sign in</header>
+<div class="card" id="step-user">
+<form id="login-form"><sdf-input id="login-form_username" autocomplete="username" label="User ID"></sdf-input></form>
+<div><sdf-button id="verifUseridBtn" type="button" role="button" aria-label="Next" aria-disabled="true" disabled tabindex="-1"><span>Next</span></sdf-button></div>
+<p class="error" id="user-error" hidden>Enter your User ID.</p>
+<div class="row"><lab-link href="forgot.html" label="Forgot User ID?"></lab-link></div>
+</div>
+<div class="card" id="step-pass" hidden>
+<p>User ID <strong id="shown-user"></strong> · <a href="signin-sdf.html">Not you?</a></p>
+<form id="password-form"><sdf-input id="login-form_password" type="password" autocomplete="current-password" label="Password"></sdf-input></form>
+<div><sdf-button id="signBtn" type="button" role="button" aria-label="Sign in"><span>Sign in</span></sdf-button></div>
+<p class="error" id="pass-error" hidden>Incorrect password.</p>
+</div>
+<lab-log></lab-log>
+</main></div>
+<script type="module">
+import { signIn } from './lab.js';
+const S = 'sdf (ADP-style)';
+signIn.start(S);
+const userInput = document.getElementById('login-form_username');
+const next = document.getElementById('verifUseridBtn');
+await customElements.whenDefined('sdf-button');
+document.addEventListener('sdf-change', () => next.setEnabled(userInput.value.trim() !== ''));
+const goNext = (how) => {
+  if (!signIn.username(userInput.value, how)) { document.getElementById('user-error').hidden = false; return; }
+  document.getElementById('shown-user').textContent = userInput.value.trim();
+  document.getElementById('step-user').hidden = true;
+  document.getElementById('step-pass').hidden = false;
+};
+next.addEventListener('click', () => goNext('Next (sdf-button)'));
+document.getElementById('login-form').addEventListener('submit', (e) => { e.preventDefault(); goNext('Enter key'); });
+const pass = document.getElementById('login-form_password');
+const finish = (how) => { document.getElementById('pass-error').hidden = signIn.password(pass.value, how, S); };
+document.getElementById('signBtn').addEventListener('click', () => finish('Sign in (sdf-button)'));
+document.getElementById('password-form').addEventListener('submit', (e) => { e.preventDefault(); finish('Enter key'); });
+</script>
+</body></html>

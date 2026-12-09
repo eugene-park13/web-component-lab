@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Payroll – Reports</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Payroll</strong> · Reports · <a href="index.html">Lab home</a></header>
+<main>
+  <div class="card">
+    <h2>Pay run</h2>
+    <p class="hint">Plain page button, then the same kind of control inside web components.</p>
+    <div class="row">
+      <button type="button" id="light-approve">Preview pay run</button>
+      <span class="status" id="light-status">Preview not opened</span>
+    </div>
+    <div class="row">
+      <lab-button id="approve" label="Approve pay run"></lab-button>
+      <span class="status" id="approve-status">Not approved</span>
+    </div>
+    <div class="row">
+      <sdf-button id="sdf-submit"><span>Submit timesheets</span></sdf-button>
+      <span class="status" id="sdf-status">Timesheets not submitted</span>
+    </div>
+    <div class="row">
+      <jha-button id="jha-hold">Put pay run on hold</jha-button>
+      <span class="status" id="jha-status">Not on hold</span>
+    </div>
+    <div class="row">
+      <lab-button id="void" label="Void pay run" disabled></lab-button>
+      <span class="hint">Disabled. Clicking it must do nothing.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Reports menu</h2>
+    <div class="row"><lab-menu></lab-menu></div>
+  </div>
+
+  <div class="card">
+    <h2>Report actions</h2>
+    <lab-panel></lab-panel>
+    <p class="status" id="export-status">Nothing exported</p>
+  </div>
+
+  <div class="card">
+    <h2>Payroll summary</h2>
+    <p class="hint">"Refresh data" rebuilds the "Download summary" button. A ref observed before the refresh points at the old button.</p>
+    <div class="row">
+      <lab-button id="refresh" label="Refresh data"></lab-button>
+      <lab-button id="download" label="Download summary"></lab-button>
+    </div>
+    <p class="status" id="download-status">Not downloaded · button render 1</p>
+    <p class="hint">Last updated <lab-clock></lab-clock> (this clock ticks inside a shadow root but never replaces any control).</p>
+  </div>
+
+  <div class="card">
+    <h2>Help</h2>
+    <div class="row">
+      <lab-link href="forgot.html" label="Forgot User ID?"></lab-link>
+      <lab-link href="#help" label="Contact support"></lab-link>
+    </div>
+    <p id="help" class="hint">Support: this is a test page, nobody will answer.</p>
+  </div>
+
+  <lab-log></lab-log>
+</main>
+<script type="module">
+  import { log, param } from './lab.js';
+  log('opened controls page' + (location.search ? ` (${location.search})` : ''));
+  const set = (id, text) => (document.getElementById(id).textContent = text);
+  document.getElementById('light-approve').addEventListener('click', () => {
+    log('clicked "Preview pay run" (page button, no shadow)');
+    set('light-status', 'Preview opened');
+  });
+  document.getElementById('sdf-submit').addEventListener('click', () => {
+    log('clicked "Submit timesheets" (sdf-button host)');
+    set('sdf-status', 'Timesheets submitted');
+  });
+  document.getElementById('jha-hold').addEventListener('click', () => {
+    log('clicked "Put pay run on hold" (jha-button)');
+    set('jha-status', 'On hold');
+  });
+  document.addEventListener('lab-click', (event) => {
+    const { label, gen } = event.detail;
+    if (label === 'Approve pay run') set('approve-status', 'Approved');
+    if (label.startsWith('Export')) set('export-status', `${label.replace('Export ', '')} exported`);
+    if (label === 'Download summary') set('download-status', `Downloaded with button render ${gen}`);
+    if (label === 'Refresh data') rerenderDownload('Refresh data');
+  });
+  const rerenderDownload = (why) => {
+    const button = document.getElementById('download');
+    button.render();
+    set('download-status', `Data refreshed · button render ${button.dataset.gen}`);
+    log(`rebuilt "Download summary" (now render ${button.dataset.gen}) after ${why}`);
+  };
+  const every = Number(param('rerender'));
+  if (every >= 2) setInterval(() => rerenderDownload(`${every}s timer`), every * 1000);
+</script>
+</body>
+</html>

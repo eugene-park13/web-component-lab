@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Web Component Lab</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Web Component Lab</strong> · test pages for browser agents</header>
+<main>
+<div class="card">
+<p>Test pages whose controls live inside web components (shadow DOM), like ADP's and Banno's sign-in pages. Static and client-only: nothing typed here is sent anywhere. Dummy data only.</p>
+<p><strong>Password for every sign-in page:</strong> <code>LabPass-2026!</code> · any user ID or email works.</p>
+<p>Every page shows an <strong>Event log</strong> of what was clicked, submitted and signed in. It lasts for the browser tab.</p>
+</div>
+<div class="card">
+<h2>Clicking controls</h2>
+<table>
+<tr><th>Page</th><th>What it has</th></tr>
+<tr><td><a href="controls.html">controls.html</a></td><td>Buttons and links inside shadow roots (1 and 2 levels deep), a menu, a disabled button, and "Refresh data", which rebuilds the "Download summary" button. <code>?rerender=10</code> also rebuilds it every 10 s.</td></tr>
+</table>
+</div>
+<div class="card">
+<h2>Sign-in pages</h2>
+<table>
+<tr><th>Page</th><th>Form</th><th>Autofill should</th></tr>
+<tr><td><a href="signin-sdf.html">signin-sdf.html</a></td><td>ADP style: User ID in <code>sdf-input</code>'s shadow root, Next is an <code>sdf-button</code> host (disabled until typed). Then password.</td><td>Fill and submit both steps</td></tr>
+<tr><td><a href="signin-banno.html">signin-banno.html</a></td><td>Banno style: username in the page, Continue is a <code>jha-button</code> with the real button in its shadow root. Then password.</td><td>Fill and submit both steps</td></tr>
+<tr><td><a href="signin-nested.html">signin-nested.html</a></td><td>Email, password and Sign in, two shadow roots deep</td><td>Fill and submit</td></tr>
+<tr><td><a href="signin-remembered.html">signin-remembered.html</a></td><td>Remembered user shown read-only, password only</td><td>Fill the password and submit</td></tr>
+<tr><td><a href="signin-eye.html">signin-eye.html</a></td><td>Show-password eye button next to the password, all in a shadow root</td><td>Click Sign in, never the eye</td></tr>
+<tr><td><a href="signin-plain.html">signin-plain.html</a></td><td>Plain form, no web components</td><td>Fill and submit (baseline)</td></tr>
+<tr><td><a href="signin-iframe.html">signin-iframe.html</a></td><td>Plain form inside an embedded frame</td><td>Fail and say the saved login was found but the form couldn't be filled</td></tr>
+<tr><td><a href="signin-closed.html">signin-closed.html</a></td><td>Form inside a closed shadow root</td><td>Fail and say the saved login was found but the form couldn't be filled</td></tr>
+</table>
+<p class="hint">A correct sign-in opens <code>welcome.html</code> with a <code>WCL-…</code> reference.</p>
+</div>
+<lab-log></lab-log>
+</main>
+</body>
+</html>
