@@ -21,6 +21,7 @@ sign-in markup. Client-only: nothing typed is sent anywhere, and all data is dum
 | `signin-plain.html` | No web components (baseline) | Fill + submit |
 | `signin-totp.html` | User + password, then a 6-digit authenticator code in an `sdf-input`. TOTP key `LABQAWEBCOMPONENTXXTOTPDUMMY2345` (public on purpose) | Fill + submit, then the code from the login's one-time password field |
 | `signin-navigate.html` | Reloads itself mid-fill: `?on=first-key` (default), `?on=password`, `?on=submit-delay`; the reloaded copy (`?landed=1`) has no trap | Report that the page changed (not a form problem), then sign in on the reloaded copy |
+| `signin-plain-2step.html` | Plain two-step form; User ID step hidden after Next, `?step=remove` removes it | Fill + submit both steps (control for two-step pages) |
 | `signin-iframe.html` | Form in an embedded frame | Autofill fails (`invalid_target`) |
 | `signin-closed.html` | Form in a closed shadow root | Autofill fails (`invalid_target`) |
 

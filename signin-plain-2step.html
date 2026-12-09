@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Plain – Two-step sign in</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Plain</strong> · Sign in</header>
+<main>
+<div class="card" id="step-user">
+<form id="uf"><label>User ID<br><input type="text" id="u" autocomplete="username"></label><br><br><button type="submit">Next</button></form>
+</div>
+<div class="card" id="step-pass" hidden>
+<p>User ID <strong id="shown"></strong></p>
+<form id="pf"><label>Password<br><input type="password" id="p" autocomplete="current-password"></label><br><br><button type="submit">Sign in</button></form>
+<p class="error" id="err" hidden>Incorrect password.</p>
+</div>
+<lab-log></lab-log>
+</main>
+<script type="module">
+import { signIn, param } from './lab.js';
+const S = 'plain two-step';
+const remove = param('step') === 'remove';
+signIn.start(S + (remove ? ' (User ID step removed after Next)' : ' (User ID step hidden after Next)'));
+document.getElementById('uf').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = document.getElementById('u').value;
+  if (!signIn.username(v, 'Next (page button)')) return;
+  document.getElementById('shown').textContent = v.trim();
+  if (remove) document.getElementById('step-user').remove(); else document.getElementById('step-user').hidden = true;
+  document.getElementById('step-pass').hidden = false;
+});
+document.getElementById('pf').addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('err').hidden = signIn.password(document.getElementById('p').value, 'Sign in (page button)', S);
+});
+</script>
+</body></html>

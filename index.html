@@ -35,6 +35,7 @@
 <tr><td><a href="signin-plain.html">signin-plain.html</a></td><td>Plain form, no web components</td><td>Fill and submit (baseline)</td></tr>
 <tr><td><a href="signin-totp.html">signin-totp.html</a></td><td>ADP style user + password, then a 6-digit authenticator code in an <code>sdf-input</code> (key <code>LABQAWEBCOMPONENTXXTOTPDUMMY2345</code>, public on purpose)</td><td>Fill user + password, then the code from the login's one-time password field</td></tr>
 <tr><td><a href="signin-navigate.html">signin-navigate.html</a></td><td>Reloads itself mid-fill: <code>?on=first-key</code> (default, User ID), <code>?on=password</code>, <code>?on=submit-delay</code> (0.5 s after both fields). The reloaded copy (<code>?landed=1</code>) has no trap</td><td>Report that the page changed (not a form problem), then sign in on the reloaded copy</td></tr>
+<tr><td><a href="signin-plain-2step.html">signin-plain-2step.html</a></td><td>Plain two-step form, no web components. The User ID step is hidden after Next; <code>?step=remove</code> removes it instead</td><td>Fill and submit both steps (control for two-step pages)</td></tr>
 <tr><td><a href="signin-iframe.html">signin-iframe.html</a></td><td>Plain form inside an embedded frame</td><td>Fail and say the saved login was found but the form couldn't be filled</td></tr>
 <tr><td><a href="signin-closed.html">signin-closed.html</a></td><td>Form inside a closed shadow root</td><td>Fail and say the saved login was found but the form couldn't be filled</td></tr>
 </table>
