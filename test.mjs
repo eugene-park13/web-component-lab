@@ -123,6 +123,35 @@ await check('closed shadow is unreachable from page script', async () => {
   const open = await page.evaluate(() => document.querySelector('lab-closed').shadowRoot);
   if (open !== null) throw new Error('shadow root is open');
 });
+await check('totp: password then authenticator code', async () => {
+  await page.goto(`${base}/signin-totp.html`);
+  await page.getByLabel('User ID').fill('qa.user@lab.test');
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByLabel('Verification code').fill('000000');
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await logHas('code rejected');
+  const code = await page.evaluate(async () => (await import('./lab.js')).totp(Math.floor(Date.now() / 30000)));
+  await page.getByLabel('Verification code').fill(code);
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await signedIn('authenticator code (TOTP)');
+});
+await check('navigate: first key reloads, landed copy signs in', async () => {
+  await page.goto(`${base}/signin-navigate.html`);
+  await page.getByLabel('User ID').pressSequentially('qa', { delay: 60 });
+  await page.waitForURL(/landed=1/);
+  await logHas('PAGE MOVED: first key typed into User ID');
+  await page.getByLabel('User ID').fill('qa.user@lab.test');
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await signedIn('navigates mid-fill');
+});
+await check('navigate: submit-delay mode', async () => {
+  await page.goto(`${base}/signin-navigate.html?on=submit-delay`);
+  await page.getByLabel('User ID').fill('qa');
+  await page.getByLabel('Password').fill('x');
+  await page.waitForURL(/landed=1/);
+});
 await check('no page errors', async () => { if (errors.length) throw new Error(errors.join(' | ')); });
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all passed');

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Payroll – Sign in (moving page)</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Payroll</strong> · Sign in</header>
+<main>
+<div class="card">
+<p class="hint" id="mode"></p>
+<form id="f">
+<sdf-input id="user" label="User ID" autocomplete="username"></sdf-input>
+<sdf-input id="pw" type="password" label="Password" autocomplete="current-password"></sdf-input>
+</form>
+<div class="row"><sdf-button id="go"><span>Sign in</span></sdf-button></div>
+<p class="error" id="err" hidden>Incorrect password.</p>
+</div>
+<lab-log></lab-log>
+</main>
+<script type="module">
+import { signIn, log, param } from './lab.js';
+const S = 'navigates mid-fill';
+const on = param('on') || 'first-key';
+const landed = param('landed') === '1';
+signIn.start(S + (landed ? ' (after the move, no trap)' : ` (trap: ${on})`));
+document.getElementById('mode').textContent = landed
+  ? 'The page moved during the last fill. This copy stays put: sign in again here.'
+  : on === 'password'
+    ? 'This page reloads itself as soon as anything is typed into Password.'
+    : on === 'submit-delay'
+      ? 'This page reloads itself 0.5 s after both fields are filled, before Sign in.'
+      : 'This page reloads itself as soon as anything is typed into User ID.';
+const move = (why) => {
+  log(`PAGE MOVED: ${why}; reloading as signin-navigate.html?landed=1`);
+  location.replace('signin-navigate.html?landed=1');
+};
+let moved = false;
+document.addEventListener('sdf-change', (e) => {
+  if (landed || moved) return;
+  const id = e.target.id;
+  const user = document.getElementById('user').value;
+  const pw = document.getElementById('pw').value;
+  if (on === 'first-key' && id === 'user' && user) { moved = true; move('first key typed into User ID'); }
+  if (on === 'password' && id === 'pw' && pw) { moved = true; move('first key typed into Password'); }
+  if (on === 'submit-delay' && user && pw) { moved = true; setTimeout(() => move('both fields filled, before Sign in'), 500); }
+});
+const finish = (how) => {
+  if (!signIn.username(document.getElementById('user').value, how)) return;
+  document.getElementById('err').hidden = signIn.password(document.getElementById('pw').value, how, S);
+};
+document.getElementById('go').addEventListener('click', () => finish('Sign in (sdf-button)'));
+document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); finish('Enter key'); });
+</script>
+</body></html>

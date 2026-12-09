@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Payroll – Sign in with code</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Payroll</strong> · Sign in</header>
+<main>
+<div class="card" id="step-login">
+<form id="f">
+<sdf-input id="user" label="User ID" autocomplete="username"></sdf-input>
+<sdf-input id="pw" type="password" label="Password" autocomplete="current-password"></sdf-input>
+</form>
+<div class="row"><sdf-button id="go"><span>Sign in</span></sdf-button></div>
+<p class="error" id="err" hidden>Incorrect password.</p>
+</div>
+<div class="card" id="step-code" hidden>
+<h2>Two-step verification</h2>
+<p>Enter the 6-digit code from your authenticator app.</p>
+<form id="cf"><sdf-input id="code" label="Verification code" autocomplete="one-time-code"></sdf-input></form>
+<div class="row"><sdf-button id="verify"><span>Verify</span></sdf-button></div>
+<p class="error" id="code-err" hidden>That code didn't work. Try the newest code.</p>
+</div>
+<lab-log></lab-log>
+</main>
+<script type="module">
+import { signIn, log, checkTotp, PASSWORD } from './lab.js';
+const S = 'authenticator code (TOTP)';
+signIn.start(S);
+const v = (id) => document.getElementById(id).value;
+const login = (how) => {
+  if (!signIn.username(v('user'), how)) return;
+  if (v('pw') !== PASSWORD) { log(`password rejected via ${how} (${v('pw').length} chars typed)`); document.getElementById('err').hidden = false; return; }
+  log(`password accepted via ${how}; asking for authenticator code`);
+  document.getElementById('step-login').hidden = true;
+  document.getElementById('step-code').hidden = false;
+};
+document.getElementById('go').addEventListener('click', () => login('Sign in (sdf-button)'));
+document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); login('Enter key'); });
+const verify = async (how) => {
+  if (await checkTotp(v('code'))) { signIn.password(PASSWORD, `${how} with a valid code`, S); return; }
+  log(`code rejected via ${how} (${v('code').trim().length} digits)`);
+  document.getElementById('code-err').hidden = false;
+};
+document.getElementById('verify').addEventListener('click', () => verify('Verify (sdf-button)'));
+document.getElementById('cf').addEventListener('submit', (e) => { e.preventDefault(); verify('Enter key'); });
+</script>
+</body></html>

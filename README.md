@@ -19,6 +19,8 @@ sign-in markup. Client-only: nothing typed is sent anywhere, and all data is dum
 | `signin-remembered.html` | Read-only remembered user + password | Fill password + submit |
 | `signin-eye.html` | Show-password eye button beside the password | Submit with Sign in; the log says `WRONG CONTROL` if the eye is clicked |
 | `signin-plain.html` | No web components (baseline) | Fill + submit |
+| `signin-totp.html` | User + password, then a 6-digit authenticator code in an `sdf-input`. TOTP key `LABQAWEBCOMPONENTXXTOTPDUMMY2345` (public on purpose) | Fill + submit, then the code from the login's one-time password field |
+| `signin-navigate.html` | Reloads itself mid-fill: `?on=first-key` (default), `?on=password`, `?on=submit-delay`; the reloaded copy (`?landed=1`) has no trap | Report that the page changed (not a form problem), then sign in on the reloaded copy |
 | `signin-iframe.html` | Form in an embedded frame | Autofill fails (`invalid_target`) |
 | `signin-closed.html` | Form in a closed shadow root | Autofill fails (`invalid_target`) |
 

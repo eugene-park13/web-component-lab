@@ -286,3 +286,29 @@ export const signIn = {
 };
 
 export const param = (name) => params.get(name);
+
+// Authenticator (TOTP) step. The key is public on purpose: it guards nothing.
+export const TOTP_KEY = 'LABQAWEBCOMPONENTXXTOTPDUMMY2345';
+
+const base32 = (s) => {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of s.replace(/=+$/, '').toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, '0');
+  return new Uint8Array(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+};
+
+export const totp = async (step, key = TOTP_KEY) => {
+  const counter = new ArrayBuffer(8);
+  new DataView(counter).setBigUint64(0, BigInt(step));
+  const k = await crypto.subtle.importKey('raw', base32(key), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, counter));
+  const o = h[19] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1e6).padStart(6, '0');
+};
+
+export const checkTotp = async (code) => {
+  const step = Math.floor(Date.now() / 30000);
+  for (const d of [-1, 0, 1]) if ((await totp(step + d)) === code.trim()) return true;
+  return false;
+};
