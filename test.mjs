@@ -1,9 +1,11 @@
-// Smoke test: node test.mjs [baseUrl]. Needs the playwright package (NODE_PATH or a local install).
-import { chromium } from 'playwright';
+// Smoke test: node test.mjs [baseUrl]. Needs the playwright package: a local install, or
+// PLAYWRIGHT_MODULE=<path to playwright/index.mjs> (e.g. from keeper-review-frontend's node_modules).
+// CHROME=<path to a Chromium> when Playwright's own browser isn't installed.
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const base = (process.argv[2] || 'http://localhost:8719').replace(/\/$/, '');
 const PASSWORD = 'LabPass-2026!';
-const browser = await chromium.launch({ executablePath: process.env.CHROME });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));

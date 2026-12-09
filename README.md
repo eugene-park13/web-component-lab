@@ -25,9 +25,25 @@ sign-in markup. Client-only: nothing typed is sent anywhere, and all data is dum
 | `signin-iframe.html` | Form in an embedded frame | Autofill fails (`invalid_target`) |
 | `signin-closed.html` | Form in a closed shadow root | Autofill fails (`invalid_target`) |
 
+## Known behaviour (seen 2026-12-09, GET-19715)
+
+- **Hidden first step → false `invalid_target`.** On `signin-sdf`, `signin-banno`, `signin-totp` and
+  `signin-plain-2step` (default: the User ID step is hidden after Next), `browser_fill_credentials`
+  types the user ID and clicks Next, then reports `invalid_target` ("nothing was filled"). With
+  `?step=remove` the same fill reports `submitted`. Not specific to web components. Expect it until
+  the guard's submit detection is fixed; use `?step=remove` to test web-component fills alone.
+- **Mid-fill navigation:** `signin-navigate` default (first key in User ID) reports `page_changed`;
+  `?on=password` and `?on=submit-delay` report `submitted` (the navigation is taken as the site's
+  own submit) with the "observe the page" caveat.
+- **D1 refs:** a ref observed before "Refresh data" returns `stale_ref`; the ticking clock never does.
+  `browser_act` on the disabled "Void pay run" returns `acted` though nothing happens.
+
 ## Checks
 
-`node test.mjs [baseUrl]` runs a Playwright smoke test of every page (needs the `playwright`
-package; set `CHROME` to a Chromium executable if Playwright's own browser isn't installed).
+`node test.mjs [baseUrl]` runs a Playwright smoke test of every page. Without a local `playwright`
+install, set `PLAYWRIGHT_MODULE` to a `playwright/index.mjs` (for example from keeper-review-frontend's
+`node_modules`) and `CHROME` to a Chromium executable. Publish with `../publish.sh web-component-lab`;
+the rules for adding pages are in [../README.md](../README.md#building-more-agents-may-do-this-without-asking).
 
-First used for GET-19715 (shadow-DOM autofill, PR keeper-review-backend#15956).
+First used for GET-19715 (shadow-DOM autofill, PR keeper-review-backend#15956). Source of truth:
+qa-docs `test-sites/web-component-lab/`; the Pages repo is a published copy.
