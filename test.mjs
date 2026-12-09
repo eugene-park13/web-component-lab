@@ -154,6 +154,18 @@ await check('navigate: submit-delay mode', async () => {
   await page.getByLabel('Password').fill('x');
   await page.waitForURL(/landed=1/);
 });
+await check('plain two-step: hidden and removed first step', async () => {
+  for (const q of ['', '?step=remove']) {
+    await page.goto(`${base}/signin-plain-2step.html${q}`);
+    await page.getByLabel('User ID').fill('qa.user@lab.test');
+    await page.getByRole('button', { name: 'Next' }).click();
+    const stillThere = await page.locator('#u').count();
+    if (stillThere !== (q ? 0 : 1)) throw new Error(`first step ${q ? 'not removed' : 'not kept hidden'}`);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await signedIn('plain two-step');
+  }
+});
 await check('no page errors', async () => { if (errors.length) throw new Error(errors.join(' | ')); });
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all passed');
