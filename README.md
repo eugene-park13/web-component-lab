@@ -22,6 +22,7 @@ sign-in markup. Client-only: nothing typed is sent anywhere, and all data is dum
 | `signin-totp.html` | User + password, then a 6-digit authenticator code in an `sdf-input`. TOTP key `LABQAWEBCOMPONENTXXTOTPDUMMY2345` (public on purpose) | Fill + submit, then the code from the login's one-time password field |
 | `signin-navigate.html` | Reloads itself mid-fill: `?on=first-key` (default), `?on=password`, `?on=submit-delay`; the reloaded copy (`?landed=1`) has no trap | Report that the page changed (not a form problem), then sign in on the reloaded copy |
 | `signin-plain-2step.html` | Plain two-step form; User ID step hidden after Next, `?step=remove` removes it | Fill + submit both steps (control for two-step pages) |
+| `signin-textnext.html` | Next is a plain-text `<span>` inside the form; it shows the password in the same form with the username still there. The page signs in only if the username is still filled at submit. `?next=div\|button\|role`, `?step=page` (password on a new page), `?look=heading\|label` (one step, a lookalike "Sign in" above a real button), `?look=wrapper` (a box around a real button), `?look=outside` (Next only outside the form), `?pass=reject` (refuses every password) | Fill + submit both steps; the log says `WRONG CONTROL` if a lookalike is clicked; `?look=outside` fails (`invalid_target`) with nothing typed |
 | `signin-iframe.html` | Form in an embedded frame | Autofill fails (`invalid_target`) |
 | `signin-closed.html` | Form in a closed shadow root | Autofill fails (`invalid_target`) |
 

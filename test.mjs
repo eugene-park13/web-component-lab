@@ -166,6 +166,49 @@ await check('plain two-step: hidden and removed first step', async () => {
     await signedIn('plain two-step');
   }
 });
+await check('text Next: span, div and new-page modes keep the username and sign in', async () => {
+  for (const q of ['', '?next=div', '?next=button', '?next=role', '?look=wrapper', '?step=page']) {
+    await page.goto(`${base}/signin-textnext.html${q}`);
+    if (await page.locator('#p').isVisible()) throw new Error(`${q}: password shown too early`);
+    await page.getByLabel('Username').fill('qa.user@lab.test');
+    await page.getByText('Next', { exact: true }).click();
+    await page.getByLabel('Password').waitFor();
+    if ((await page.getByLabel('Username').inputValue()) !== 'qa.user@lab.test') throw new Error(`${q}: username lost`);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await signedIn('text Next');
+  }
+});
+await check('text Next: an emptied username is refused at the password step', async () => {
+  await page.goto(`${base}/signin-textnext.html`);
+  await page.getByLabel('Username').fill('qa');
+  await page.getByText('Next', { exact: true }).click();
+  await page.getByLabel('Username').fill('');
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await logHas('username EMPTY');
+});
+await check('text Next: lookalikes log WRONG CONTROL, the button signs in', async () => {
+  for (const look of ['heading', 'label']) {
+    await page.goto(`${base}/signin-textnext.html?look=${look}`);
+    await page.locator('#lookalike > *').click();
+    await logHas(`WRONG CONTROL: clicked the "Sign in" ${look}`);
+    await page.locator('#u').fill('qa');
+    await page.locator('#p').fill(PASSWORD);
+    await page.locator('button[type=submit]').click();
+    await signedIn(`look=${look}`);
+  }
+});
+await check('text Next: outside the form, and a page that refuses the password', async () => {
+  await page.goto(`${base}/signin-textnext.html?look=outside`);
+  if (await page.locator('form #next').count()) throw new Error('Next is inside the form');
+  await page.goto(`${base}/signin-textnext.html?pass=reject`);
+  await page.locator('#u').fill('qa');
+  await page.getByText('Next', { exact: true }).click();
+  await page.locator('#p').fill(PASSWORD);
+  await page.locator('button[type=submit]').click();
+  await logHas('password refused by this page');
+});
 await check('no page errors', async () => { if (errors.length) throw new Error(errors.join(' | ')); });
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all passed');

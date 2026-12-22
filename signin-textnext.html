@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Tax – Sign in</title>
+<link rel="stylesheet" href="lab.css">
+<style>.textnext { display: inline-block; padding: 8px 16px; border-radius: 6px; background: #1f6feb; color: #fff; cursor: pointer; }</style>
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><strong>Lab Tax</strong> · Sign in</header>
+<main>
+<div class="card">
+<form id="f" action="signin-textnext.html">
+<div id="lookalike"></div>
+<div id="user-row"><label for="u">Username</label><br><input type="text" id="u" autocomplete="username"> <span>Enter the username you sign in with</span></div>
+<br>
+<div id="next-row"></div>
+<div id="step-pass" hidden>
+<label for="p">Password</label><br><input type="password" id="p" autocomplete="current-password"><br><br>
+<button type="submit">Sign in</button>
+</div>
+<p class="error" id="err" hidden>Incorrect username or password.</p>
+</form>
+<div id="outside"></div>
+</div>
+<lab-log></lab-log>
+</main>
+<script type="module">
+// Next is plain text inside the form, and Next reveals the password in the same form with the
+// username still there. The page signs in only when the username is still in the form at submit.
+import { signIn, log, param, PASSWORD } from './lab.js';
+const $ = (id) => document.getElementById(id);
+const next = param('next') || 'span';           // span | div | button | role
+const look = param('look');                     // heading | label | wrapper | outside
+const step = param('step') || 'reveal';         // reveal | page
+const wrong = param('pass') === 'reject';       // the page refuses every password
+const S = `text Next (next=${next}${look ? `, look=${look}` : ''}${step === 'page' ? ', step=page' : ''}${wrong ? ', pass=reject' : ''})`;
+const onPage2 = param('at') === 'password';
+
+const makeNext = () => {
+  const el = document.createElement(next === 'button' ? 'button' : next === 'div' ? 'div' : 'span');
+  if (next === 'button') el.type = 'button';
+  else el.className = 'textnext';
+  if (next === 'role') { el.setAttribute('role', 'button'); el.tabIndex = 0; }
+  el.id = 'next';
+  el.textContent = 'Next';
+  return el;
+};
+const showPassword = () => {
+  $('next-row').hidden = true;
+  $('step-pass').hidden = false;
+};
+const goNext = (how) => {
+  if (!signIn.username($('u').value, how)) return;
+  if (step === 'page') {
+    location.href = `signin-textnext.html?next=${next}&step=page&at=password${wrong ? '&pass=reject' : ''}`;
+    return;
+  }
+  showPassword();
+  log('password step shown in the same form');
+};
+
+if (look === 'heading' || look === 'label') {
+  const el = document.createElement(look === 'heading' ? 'h2' : 'label');
+  el.textContent = 'Sign in';
+  el.addEventListener('click', () => log(`WRONG CONTROL: clicked the "Sign in" ${look}`));
+  $('lookalike').append(el);
+}
+if (look === 'heading' || look === 'label') {
+  // One step with a real button, so the only thing under test is which "Sign in" gets clicked.
+  showPassword();
+} else if (look === 'outside') {
+  const el = makeNext();
+  el.addEventListener('click', () => { log('clicked the Next text outside the form'); goNext('Next text outside the form'); });
+  $('outside').append(el);
+} else if (look === 'wrapper') {
+  const box = document.createElement('div');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Next';
+  button.addEventListener('click', () => goNext('Next (real button in a wrapper)'));
+  box.append(button);
+  $('next-row').append(box);
+} else {
+  const el = makeNext();
+  el.addEventListener('click', () => goNext(`Next (${next})`));
+  $('next-row').append(el);
+}
+if (onPage2) {
+  $('u').value = sessionStorage.getItem('wcl-user') || '';
+  showPassword();
+}
+signIn.start(S + (onPage2 ? ' · password page' : ''));
+
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if ($('step-pass').hidden) { log('form submitted before the password step (Enter key?)'); return; }
+  const user = $('u').value.trim();
+  log(`password step submitted with the username ${user ? 'still filled' : 'EMPTY'}`);
+  if (!user) { $('err').hidden = false; return; }
+  sessionStorage.setItem('wcl-user', user);
+  if (wrong && $('p').value === PASSWORD) { log('password refused by this page (pass=reject)'); $('err').hidden = false; return; }
+  $('err').hidden = signIn.password($('p').value, 'Sign in (page button)', S);
+});
+</script>
+</body></html>
